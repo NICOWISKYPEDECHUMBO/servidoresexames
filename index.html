@@ -765,6 +765,34 @@ function fecharModalMamo(){
 /* ===================== ENVIO ===================== */
 var SCRIPT_URL="https://script.google.com/macros/s/AKfycbwdPkRoNwwPzp0NQ0BRuOhC7DRv37nD8bR3GWDzpkwqP2_fG5EzZmbKIVR3_eXX0S0q/exec"; // planilha GERAL (recebe tudo)
 
+// === CONTADOR DE VAGAS (planilha separada, só conta) ===
+// Cole aqui a URL do App da Web da planilha de contagem depois de implantar:
+var CONTADOR_URL="";
+// Limite de atendimentos por dia, por unidade e tipo. Formato: id -> { tipo: n }
+var LIMITE_DIARIO = { niteroi: { consulta: 5 } };
+var CONTAGEM_CACHE = {};
+function carregarContagem(id,key,cb){
+  var lim = LIMITE_DIARIO[id] && LIMITE_DIARIO[id][key];
+  if(!lim || !CONTADOR_URL){ cb(); return; }
+  var nomeUni=((clinicaAtual||{}).envio||(clinicaAtual||{}).nome||'');
+  var tipoTxt=document.getElementById('a_tipo').value;
+  var cbName='__cont'+Date.now();
+  var pronto=false;
+  window[cbName]=function(resp){ if(pronto)return; pronto=true; CONTAGEM_CACHE[id+'|'+key]=(resp&&resp.contagem)||{}; limpar(); cb(); };
+  function limpar(){ try{delete window[cbName];}catch(e){window[cbName]=undefined;} var s=document.getElementById('cs_'+cbName); if(s)s.parentNode.removeChild(s); }
+  var s=document.createElement('script'); s.id='cs_'+cbName;
+  s.src=CONTADOR_URL+'?unidade='+encodeURIComponent(nomeUni)+'&tipo='+encodeURIComponent(tipoTxt)+'&callback='+cbName;
+  s.onerror=function(){ if(pronto)return; pronto=true; CONTAGEM_CACHE[id+'|'+key]={}; limpar(); cb(); }; // falha = libera (não trava quem quer marcar)
+  setTimeout(function(){ if(pronto)return; pronto=true; CONTAGEM_CACHE[id+'|'+key]={}; limpar(); cb(); }, 6000);
+  document.body.appendChild(s);
+}
+function diaCheio(id,key,dt){
+  var lim = LIMITE_DIARIO[id] && LIMITE_DIARIO[id][key];
+  if(!lim) return false;
+  var c = CONTAGEM_CACHE[id+'|'+key] || {};
+  return (c[ymdKey(dt)]||0) >= lim;
+}
+
 /* URL da planilha de CADA unidade. Cole entre as aspas a URL /exec
    da planilha correspondente. Deixe "" para a unidade que ainda não tem. */
 var UNIDADE_URLS = {
@@ -846,6 +874,9 @@ function enviarAgendamento(){
     telefone:val('a_tel'),regiao:(CLINICAS[regiaoAtual]||{}).titulo||'',
     unidade:val('a_unidade'),tipo_atendimento:val('a_tipo'),endereco_clinica:c.endereco||'',
     data_hora_agendada:dataHora};
+  if(CONTADOR_URL && LIMITE_DIARIO[_idc] && LIMITE_DIARIO[_idc][agKey]){
+    postURL(CONTADOR_URL,{unidade:dados.unidade,tipo:dados.tipo_atendimento,data_ymd:ymdKey(agDataSel)});
+  }
   enviarSheets(dados,status).then(function(){
     document.getElementById('fim-msg').textContent='A sua solicitação para a unidade '+dados.unidade+' foi registrada.';
     var notice=document.getElementById('fim-notice');
@@ -1006,7 +1037,7 @@ function checarTipo(){
     nota.style.display='none';
   }
   var hoje=new Date(); agViewY=hoje.getFullYear(); agViewM=hoje.getMonth();
-  renderCalendario();
+  carregarContagem(id, agKey, renderCalendario);
 }
 
 function mudarMes(delta){
@@ -1037,7 +1068,7 @@ function renderCalendario(){
   for(var dia=1;dia<=diasNoMes;dia++){
     var dt=new Date(y,m,dia); dt.setHours(0,0,0,0);
     var antesDoMin=dt.getTime()<minData.getTime();
-    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !dataBloqueada(dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt);
+    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !dataBloqueada(dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt) && !diaCheio(id,agKey,dt);
     var sel=(agDataSel && agDataSel.getFullYear()===y && agDataSel.getMonth()===m && agDataSel.getDate()===dia);
     html+='<button type="button" class="cal-day'+(sel?' sel':'')+'" '+(ok?'':'disabled')+' onclick="selecionarDia('+y+','+m+','+dia+')">'+dia+'</button>';
   }
