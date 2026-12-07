@@ -450,6 +450,7 @@
         <option>Avaliação Clínica (Consulta)</option>
         <option>Exames laboratoriais</option>
         <option>Consulta Oftalmológica / Acuidade visual</option>
+        <option>Exames complementares</option>
         <option>Mamografia/Papanicolau</option>
       </select>
     </div>
@@ -658,6 +659,13 @@ const CLINICAS = {
         mamografia:"indisponível", papanicolau:"indisponível",
         endereco:"Rua Honório Lima, 129 — Centro, Angra dos Reis / RJ",
         referencia:"Ao lado da Clínica Clima Sol"},
+      {id:"paracambi", nome:"Paracambi — DESST",
+        consulta:"Quintas, 07h30 às 09h", exames:"Segunda a sexta, 07h30 às 10h30",
+        oftalmo:"Terça e quinta, 07h30 às 09h",
+        complementar:"Terça e quinta, 07h30 às 09h",
+        mamografia:"Indisponível", papanicolau:"Indisponível",
+        endereco:"Praça Castelo Branco, 110 — Sala 02, Centro, Paracambi/RJ, CEP 26.600-000",
+        referencia:"Praça da Fábrica"},
     ]
   }
 };
@@ -729,6 +737,7 @@ function escolherClinica(id){
   h+=rowInfo('Consulta',c.consulta);
   h+=rowInfo('Exames laboratoriais',c.exames);
   if(c.oftalmo) h+=rowInfo('Acuidade visual — Oftalmologista',c.oftalmo);
+  if(c.complementar) h+=rowInfo('Exames complementares',c.complementar);
   h+=rowInfo('Mamografia',c.mamografia);
   h+=rowInfo('Papanicolau',c.papanicolau);
   h+=rowInfo('Endereço',c.endereco);
@@ -906,6 +915,7 @@ var AGENDA = {
   duque:       { consulta:[{d:[2],i:"13:00",f:"16:00"}], exames:[] },
   campogrande: { consulta:[{d:[1,2,3,4,5],i:"07:00",f:"15:00"}], exames:[{d:[1,2,3,4,5],i:"07:00",f:"11:30"}], oftalmo:[{d:[1,2,3,4,5],i:"07:00",f:"11:30"}] },
   niteroi:     { consulta:[{d:[1,2,3,4,5],i:"07:00",f:"10:00"}], exames:[{d:[1,2,3,4,5],i:"07:00",f:"10:00"}], oftalmo:[{d:[1,2,3,4,5],i:"07:00",f:"10:00"}] },
+  paracambi:   { consulta:[{d:[4],i:"07:30",f:"09:00"}], exames:[{d:[1,2,3,4,5],i:"07:30",f:"10:30"}], oftalmo:[{d:[2,4],i:"07:30",f:"09:00"}], complementar:[{d:[2,4],i:"07:30",f:"09:00"}] },
   marica:      { consulta:[{d:[4],i:"09:00",f:"11:30"},{d:[4],i:"13:00",f:"16:00"}], exames:[{d:[1,2,3,4,5],i:"08:00",f:"17:00"}], oftalmo:[{d:[1,2,3,4,5],i:"08:00",f:"17:00"}] },
   petropolis:  { consulta:[{d:[1,3,5],i:"08:00",f:"11:00"}], exames:[{d:[1,3,5],i:"08:00",f:"11:00"}], oftalmo:[{d:[1,3,5],i:"08:00",f:"11:00"}] },
   teresopolis: { consulta:[], exames:[{d:[1,2,3,4,5],i:"08:00",f:"10:30"}], oftalmo:[{d:[1,2,3,4,5],i:"08:00",f:"10:30"}] },
@@ -943,7 +953,7 @@ var DATAS_BLOQUEADAS_TIPO = {
   centro: { consulta: ['2026-12-04'] },
   niteroi: { consulta: ['2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09'] }
 };
-var AGENDA_ORDEM = { campos: true, duque: true, centro: true, copa: true, tijuca: true, barra: true, niaso: true, ebemmed: true, campogrande: true, niteroi: true, marica: true, petropolis: true, teresopolis: true, saquarema: true, saopedro: true, cabofrio: true, macae: true, resende: true, miguelpereira: true, mangaratiba: true, itaguai: true, angra: true }; // ordem de chegada (todas menos Volta Redonda e Nova Friburgo, que são hora marcada)
+var AGENDA_ORDEM = { campos: true, duque: true, centro: true, copa: true, tijuca: true, barra: true, niaso: true, ebemmed: true, campogrande: true, niteroi: true, marica: true, petropolis: true, teresopolis: true, saquarema: true, saopedro: true, cabofrio: true, macae: true, resende: true, miguelpereira: true, mangaratiba: true, itaguai: true, angra: true, paracambi: true }; // ordem de chegada (todas menos Volta Redonda e Nova Friburgo, que são hora marcada)
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var DIAS_SEM=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 var agViewY, agViewM, agDataSel=null, agHoraSel='', agKey=null;
@@ -952,7 +962,7 @@ function pad2(n){return (n<10?'0':'')+n;}
 function ymdBR(d){return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();}
 function nomeDiaSemana(d){return DIAS_SEM[d.getDay()];}
 function hm(s){var q=s.split(':');return parseInt(q[0],10)*60+parseInt(q[1],10);}
-function tipoAgendaKey(t){ if(t==='Avaliação Clínica (Consulta)') return 'consulta'; if(t==='Exames laboratoriais') return 'exames'; if(t==='Consulta Oftalmológica / Acuidade visual') return 'oftalmo'; return null; }
+function tipoAgendaKey(t){ if(t==='Avaliação Clínica (Consulta)') return 'consulta'; if(t==='Exames laboratoriais') return 'exames'; if(t==='Consulta Oftalmológica / Acuidade visual') return 'oftalmo'; if(t==='Exames complementares') return 'complementar'; return null; }
 function blocos(id,key){ return (AGENDA[id]&&AGENDA[id][key])||[]; }
 function unidadeOfereceTipo(id,key){ return blocos(id,key).length>0; }
 function diasPermitidos(id,key){ var s={}; blocos(id,key).forEach(function(b){b.d.forEach(function(w){s[w]=1;});}); return Object.keys(s).map(Number); }
