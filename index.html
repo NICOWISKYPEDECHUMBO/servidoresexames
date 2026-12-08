@@ -269,16 +269,6 @@
   #screen-start .choice{animation:fadeUp .55s ease both, choiceGlow 2.4s ease-in-out .7s infinite}
   /* ===== AVISO ENFERMEIRA (ordem de chegada) ===== */
   #agenda-nota{margin-top:8px}
-  /* ===== Faixa de Natal ===== */
-  #xmas-bar{display:flex;align-items:center;gap:12px;max-width:600px;margin:0 auto;padding:8px 16px;border-bottom:1px solid var(--line)}
-  #xmas-bar .xmas-santa{height:48px;width:auto;border-radius:10px;flex:0 0 auto;transform-origin:bottom center;animation:santaWave 2.6s ease-in-out infinite;box-shadow:0 1px 4px rgba(0,0,0,.14)}
-  #xmas-bar .xmas-txt{font-size:13px;color:var(--ink);line-height:1.35;min-width:0}
-  #xmas-bar .xmas-txt .xn{color:#c01c24;font-weight:800}
-  #xmas-bar .xmas-close{margin-left:auto;flex:0 0 auto;background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}
-  #xmas-bar .xmas-close:hover{background:rgba(0,0,0,.05);color:var(--ink)}
-  @keyframes santaWave{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg)}32%{transform:rotate(4deg)}50%{transform:rotate(-3deg)}68%{transform:rotate(2deg)}85%{transform:rotate(0)}}
-  @media (prefers-reduced-motion:reduce){#xmas-bar .xmas-santa{animation:none}}
-  @media (max-width:440px){ #xmas-bar .xmas-txt{font-size:12px} #xmas-bar .xmas-santa{height:44px} }
 </style>
 </head>
 <body>
@@ -292,11 +282,6 @@
   </div>
 </div>
 
-<div id="xmas-bar">
-  <img class="xmas-santa" src="santa-natal.jpg" alt="Papai Noel acenando" decoding="async" width="247" height="200">
-  <div class="xmas-txt"><span class="xn">Feliz Natal!</span> A Dedica Saúde deseja boas festas a você e à sua família.</div>
-  <button type="button" class="xmas-close" aria-label="Fechar aviso de Natal" onclick="fecharNatal()">&times;</button>
-</div>
 <main class="shell">
 
   <!-- ===== INÍCIO ===== -->
@@ -1175,8 +1160,6 @@ function likeHeart(btn){
 }
 
 /* ===================== INIT ===================== */
-function fecharNatal(){var b=document.getElementById('xmas-bar'); if(b) b.style.display='none'; try{localStorage.setItem('xmasBar2026','1');}catch(e){}}
-(function(){try{if(localStorage.getItem('xmasBar2026')==='1'){var b=document.getElementById('xmas-bar'); if(b) b.style.display='none';}}catch(e){}})();
 initRegioes();
 var _ano=document.getElementById('ano'); if(_ano) _ano.textContent=new Date().getFullYear();
 
