@@ -121,7 +121,8 @@
   .dialog p{margin:0 0 18px;font-size:14.5px;color:var(--muted)}
   .err{color:var(--red);font-size:13px;margin-top:12px;display:none}
   .status{font-size:13px;text-align:center;margin-top:12px;color:var(--muted);min-height:16px}
-  footer{max-width:600px;margin:0 auto;padding:6px 20px 200px;text-align:center;color:var(--muted);font-size:11px;white-space:nowrap}
+  footer{max-width:600px;margin:0 auto;padding:6px 20px 200px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+  footer .foot-legal{margin-bottom:6px}
   footer .div{width:36px;height:1px;background:var(--line);margin:0 auto 12px}
   .hidden{display:none}
   @media (max-width:440px){
@@ -489,7 +490,8 @@
 
 <footer>
   <div class="div"></div>
-  Em caso de dúvidas, fale com a nossa equipe pelo WhatsApp: (21) 96722-8800
+  <div class="foot-legal">&copy; <span id="ano">2026</span> DEDICA SAÚDE LTDA — CNPJ 51.235.627/0001-62. Todos os direitos reservados.</div>
+  <div class="foot-wa">Em caso de dúvidas, fale com a nossa equipe pelo WhatsApp: (21) 96722-8800</div>
 </footer>
 
 <!-- ===== MODAL MAMOGRAFIA / PAPANICOLAU ===== -->
@@ -1159,6 +1161,8 @@ function likeHeart(btn){
 
 /* ===================== INIT ===================== */
 initRegioes();
+var _ano=document.getElementById('ano'); if(_ano) _ano.textContent=new Date().getFullYear();
+
 mascaraCPF(document.getElementById('r_cpf'));mascaraCPF(document.getElementById('a_cpf'));
 mascaraTel(document.getElementById('r_tel'));mascaraTel(document.getElementById('a_tel'));
 
