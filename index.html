@@ -1106,7 +1106,7 @@ function renderCalendario(){
   for(var dia=1;dia<=diasNoMes;dia++){
     var dt=new Date(y,m,dia); dt.setHours(0,0,0,0);
     var antesDoMin=dt.getTime()<minData.getTime();
-    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !dataBloqueada(dt) && !emRecesso(id,dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt) && !diaCheio(id,agKey,dt);
+    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !(dataBloqueada(dt) && RECESSO_PARCIAL_UNIDADES.indexOf(id)<0) && !emRecesso(id,dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt) && !diaCheio(id,agKey,dt);
     var sel=(agDataSel && agDataSel.getFullYear()===y && agDataSel.getMonth()===m && agDataSel.getDate()===dia);
     html+='<button type="button" class="cal-day'+(sel?' sel':'')+'" '+(ok?'':'disabled')+' onclick="selecionarDia('+y+','+m+','+dia+')">'+dia+'</button>';
   }
