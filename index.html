@@ -94,6 +94,10 @@
   .aviso-faixa .ft{font-size:14.5px;line-height:1.25}
   .aviso-faixa .fs{font-size:12.5px;font-weight:600;opacity:.92;margin-top:2px}
   .aviso-amarela{background:#f5a300;color:#3a2600;border:2px solid #b36b00}
+  .aviso-recesso{display:flex;gap:14px;align-items:flex-start;margin:14px 0 10px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #f1c9c9;border-left:6px solid #c62828;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 28px rgba(198,40,40,.14);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .aviso-recesso .ic{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#c62828;display:flex;align-items:center;justify-content:center}
+  .aviso-recesso .rt{font-size:15px;font-weight:700;color:#8e1b1b;letter-spacing:.01em;margin-bottom:4px}
+  .aviso-recesso .rx{font-size:14px;line-height:1.5;color:#2b2b2b}
   /* ---------- Info da clínica ---------- */
   .clinic{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
   .clinic .head{background:var(--navy);color:#fff;padding:13px 16px;font-weight:700;font-size:15.5px;}
@@ -459,6 +463,7 @@
       <div id="agenda-nota" class="ag-none" style="display:none"></div>
       <div id="agenda-zap" style="display:none;margin-top:8px"></div>
       <div id="agenda-msg" class="ag-none hidden"></div>
+      <div id="aviso-recesso" class="aviso-recesso" style="display:none"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div><div class="rt">Recesso de fim de ano</div><div class="rx">Prezados servidores, nessa época festiva, peço que se atentem para os dias em que nossas unidades estão fechadas em recesso, confirmando seu agendamento para datas disponíveis fora do período de recesso. Agradeço a compreensão e boas festas!</div></div></div>
       <div id="cal" class="cal"></div>
       <div id="slots" class="slots"></div>
       <div id="ag-sel" class="ag-info"></div>
@@ -961,6 +966,19 @@ var DATAS_BLOQUEADAS_TIPO = {
   centro: { consulta: ['2026-12-04'] },
   niteroi: { consulta: ['2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09'] }
 };
+// Recesso de fim de ano 2026/2027
+// Centro RJ, Niterói e Barra: fechadas só nestes dias (demais dias seguem a agenda normal)
+var RECESSO_PARCIAL_UNIDADES = ['centro','niteroi','barra'];
+var RECESSO_PARCIAL_DATAS = ['2026-12-23','2026-12-24','2026-12-25','2026-12-31','2027-01-01'];
+// Demais unidades: fechadas de 22/12/2026 a 03/01/2027 (voltam dia 04/01/2027)
+var RECESSO_GERAL_INICIO = '2026-12-22', RECESSO_GERAL_FIM = '2027-01-03';
+// Aviso de recesso aparece até este dia
+var RECESSO_AVISO_ATE = '2027-01-04';
+function emRecesso(id,dt){
+  var k=ymdKey(dt);
+  if(RECESSO_PARCIAL_UNIDADES.indexOf(id)>-1) return RECESSO_PARCIAL_DATAS.indexOf(k)>-1;
+  return k>=RECESSO_GERAL_INICIO && k<=RECESSO_GERAL_FIM;
+}
 var AGENDA_ORDEM = { campos: true, duque: true, centro: true, copa: true, tijuca: true, barra: true, niaso: true, maricaaso: true, ebemmed: true, campogrande: true, niteroi: true, marica: true, petropolis: true, teresopolis: true, saquarema: true, saopedro: true, cabofrio: true, macae: true, resende: true, miguelpereira: true, mangaratiba: true, itaguai: true, angra: true, paracambi: true }; // ordem de chegada (todas menos Volta Redonda e Nova Friburgo, que são hora marcada)
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var DIAS_SEM=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -1015,6 +1033,7 @@ function checarTipo(){
   var zap=document.getElementById('agenda-zap'), btn=document.getElementById('btn-confirmar');
   var lbl=document.getElementById('agenda-label');
   // reset
+  document.getElementById('aviso-recesso').style.display='none';
   zap.style.display='none'; zap.innerHTML=''; btn.style.display='';
   lbl.textContent='Escolha o dia e o horário para comparecer';
   if(ehMamoPapa(v)){ abrirModalMamo(); wrap.classList.add('hidden'); return; }
@@ -1042,6 +1061,7 @@ function checarTipo(){
     return;
   }
   msg.classList.add('hidden');
+  document.getElementById('aviso-recesso').style.display = (ymdKey(new Date())<=RECESSO_AVISO_ATE) ? 'flex' : 'none';
   var nota=document.getElementById('agenda-nota');
   var ant=ANTECEDENCIA_MIN[id]||0;
   if(AGENDA_ORDEM[id]){
@@ -1086,7 +1106,7 @@ function renderCalendario(){
   for(var dia=1;dia<=diasNoMes;dia++){
     var dt=new Date(y,m,dia); dt.setHours(0,0,0,0);
     var antesDoMin=dt.getTime()<minData.getTime();
-    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !dataBloqueada(dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt) && !diaCheio(id,agKey,dt);
+    var ok=((permit.indexOf(dt.getDay())>-1) || !!dataExtra(id,dt)) && !antesDoMin && !dataBloqueada(dt) && !emRecesso(id,dt) && !dataBloqueadaUnidade(id,dt) && !dataBloqueadaTipo(id,agKey,dt) && !diaCheio(id,agKey,dt);
     var sel=(agDataSel && agDataSel.getFullYear()===y && agDataSel.getMonth()===m && agDataSel.getDate()===dia);
     html+='<button type="button" class="cal-day'+(sel?' sel':'')+'" '+(ok?'':'disabled')+' onclick="selecionarDia('+y+','+m+','+dia+')">'+dia+'</button>';
   }
