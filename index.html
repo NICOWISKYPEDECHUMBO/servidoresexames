@@ -78,6 +78,9 @@
   .btn-ghost:hover{border-color:var(--navy);background:#f1faf7}
   .mt{margin-top:18px}
   .btn .chev{stroke:#fff}
+  .btn.enviando,.btn:disabled.enviando{opacity:.75;cursor:wait;pointer-events:none}
+  .btn.enviando::before{content:"";width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:girar .8s linear infinite}
+  @keyframes girar{to{transform:rotate(360deg)}}
   .backlink{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--navy);
     font-size:13.5px;font-weight:600;cursor:pointer;padding:0;margin-bottom:16px;font-family:inherit;}
   .backlink:hover{color:var(--navy-d)}
@@ -359,7 +362,7 @@
     </div>
 
     <div class="err" id="r_erro">Preencha todos os campos para continuar.</div>
-    <button class="btn btn-green mt" onclick="enviarResultado()">Enviar solicitação</button>
+    <button class="btn btn-green mt" id="btn-resultado" onclick="enviarResultado()">Enviar solicitação</button>
     <div class="status" id="r_status"></div>
   </section>
 
@@ -864,6 +867,23 @@ function postURL(url,dados,tentativa){
       return false;
     });
 }
+/* ---- trava de envio repetido ---- */
+var ENVIANDO={};
+function travarBotao(id){
+  var b=document.getElementById(id); if(!b) return;
+  if(!b.dataset.txt) b.dataset.txt=b.textContent;
+  b.disabled=true; b.classList.add('enviando'); b.textContent='Enviando...';
+}
+function liberarBotao(id){
+  var b=document.getElementById(id); if(!b) return;
+  b.disabled=false; b.classList.remove('enviando'); if(b.dataset.txt) b.textContent=b.dataset.txt;
+}
+/* mesmo conteúdo = mesmo id de envio (o servidor ignora repetidos) */
+function idEnvio(chave){
+  var m={}; try{m=JSON.parse(sessionStorage.getItem('siass_ids')||'{}');}catch(e){}
+  if(!m[chave]){ m[chave]=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); try{sessionStorage.setItem('siass_ids',JSON.stringify(m));}catch(e){} }
+  return m[chave];
+}
 function enviarSheets(dados,statusEl){
   salvarLocal(dados);
   if(!SCRIPT_URL) return Promise.resolve(true);
@@ -878,13 +898,17 @@ function preenchidos(ids){for(var i=0;i<ids.length;i++){if(!document.getElementB
 function enviarResultado(){
   var ids=['r_regiao','r_unidade','r_mesano','r_resultado','r_nome','r_cpf','r_tel','r_email'];
   var erro=document.getElementById('r_erro'),status=document.getElementById('r_status');
+  if(ENVIANDO.resultado) return;
   if(!preenchidos(ids)){erro.style.display='block';return;}
-  erro.style.display='none';status.textContent='Enviando...';
+  ENVIANDO.resultado=true; travarBotao('btn-resultado');
+  erro.style.display='none';status.textContent='';
   var dados={tipo:'RESULTADO',data_envio:new Date().toLocaleString('pt-BR'),
     resultado_pendente:val('r_resultado'),nome:val('r_nome'),cpf:val('r_cpf'),email:val('r_email'),
     regiao:(CLINICAS[val('r_regiao')]||{}).titulo||'',unidade:val('r_unidade'),
     mes_ano_exame:val('r_mesano'),telefone:val('r_tel')};
-  enviarSheets(dados,status).then(function(){go('screen-resultados-fim');});
+  dados.id_envio=idEnvio(['R',dados.cpf,dados.unidade,dados.resultado_pendente,dados.mes_ano_exame].join('|'));
+  enviarSheets(dados,status).then(function(){go('screen-resultados-fim');})
+    .then(function(){ENVIANDO.resultado=false; liberarBotao('btn-resultado');},function(){ENVIANDO.resultado=false; liberarBotao('btn-resultado');});
 }
 function enviarAgendamento(){
   var ids=['a_nome','a_cpf','a_nasc','a_tel','a_email','a_tipo'];
@@ -892,7 +916,9 @@ function enviarAgendamento(){
   if(!preenchidos(ids)){erro.textContent='Preencha todos os campos para continuar.';erro.style.display='block';return;}
   if(ehMamoPapa(val('a_tipo'))){abrirModalMamo();return;}
   if(!agDataSel || !agHoraSel){erro.textContent='Escolha o dia e o horário no calendário para continuar.';erro.style.display='block';return;}
-  erro.style.display='none';status.textContent='Enviando...';
+  if(ENVIANDO.agendamento) return;
+  ENVIANDO.agendamento=true; travarBotao('btn-confirmar');
+  erro.style.display='none';status.textContent='';
   var c=clinicaAtual||{};
   var _idc=(clinicaAtual||{}).id;
   var dataHora=AGENDA_ORDEM[_idc] ? (nomeDiaSemana(agDataSel)+', '+ymdBR(agDataSel)+' — por ordem de chegada') : (nomeDiaSemana(agDataSel)+', '+ymdBR(agDataSel)+' às '+agHoraSel);
@@ -901,6 +927,7 @@ function enviarAgendamento(){
     telefone:val('a_tel'),regiao:(CLINICAS[regiaoAtual]||{}).titulo||'',
     unidade:val('a_unidade'),tipo_atendimento:val('a_tipo'),endereco_clinica:c.endereco||'',
     data_hora_agendada:dataHora};
+  dados.id_envio=idEnvio(['A',dados.cpf,dados.unidade,dados.tipo_atendimento,dados.data_hora_agendada].join('|'));
   if(CONTADOR_URL && LIMITE_DIARIO[_idc] && LIMITE_DIARIO[_idc][agKey]){
     postURL(CONTADOR_URL,{unidade:dados.unidade,tipo:dados.tipo_atendimento,data_ymd:ymdKey(agDataSel)});
   }
@@ -916,7 +943,7 @@ function enviarAgendamento(){
       '<span class="big">Compareça em: '+dataHora+'</span>'+
       '<span class="addr">Endereço: '+(c.endereco||'')+(c.referencia?(' — '+c.referencia):'')+'</span>';
     go('screen-agendamento-fim');
-  });
+  }).then(function(){ENVIANDO.agendamento=false; liberarBotao('btn-confirmar');},function(){ENVIANDO.agendamento=false; liberarBotao('btn-confirmar');});
 }
 function val(id){return document.getElementById(id).value;}
 
