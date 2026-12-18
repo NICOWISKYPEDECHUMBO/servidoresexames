@@ -645,6 +645,13 @@ const CLINICAS = {
         mamografia:"indisponível", papanicolau:"indisponível",
         endereco:"Rua 2, nº 197 — Conforto, Volta Redonda",
         referencia:"Próximo à Rádio 103 (Cidade do Aço)"},
+      {id:"valenca", nome:"Valença — VITALLE",
+        consulta:"Segunda e quarta, 07h30 às 10h30", exames:"Segunda a sexta, 07h30 às 10h30",
+        oftalmo:"Segunda a sexta, 07h30 às 12h00",
+        complementar:"Segunda a sexta, 07h30 às 12h00",
+        mamografia:"indisponível", papanicolau:"indisponível",
+        endereco:"Rua João Pereira, 119 — Centro, Valença / RJ, CEP 27.600-016",
+        referencia:"Próximo à Auto Escola Viena"},
       {id:"resende", nome:"Resende — Rio Medical", envio:"Resende",
         consulta:"Segunda, quarta e sexta, 09h às 10h30", exames:"Segunda a sexta, 07h às 10h30",
         oftalmo:"Segunda a sexta, 07h às 10h30",
@@ -937,6 +944,7 @@ var AGENDA = {
   cabofrio:    { consulta:[], exames:[{d:[1,2,3,4,5],i:"08:00",f:"10:30"}] },
   macae:       { consulta:[{d:[1,2,3,4,5],i:"07:00",f:"09:00"}], exames:[{d:[1,2,3,4,5],i:"07:00",f:"09:00"}], oftalmo:[{d:[1,2,3,4,5],i:"07:00",f:"09:00"}] },
   voltaredonda:{ consulta:[{d:[1,3,5],i:"08:00",f:"11:00"}], exames:[{d:[1,3,5],i:"08:00",f:"11:00"}], oftalmo:[{d:[1,3,5],i:"08:00",f:"11:00"}] },
+  valenca:     { consulta:[{d:[1,3],i:"07:30",f:"10:30"}], exames:[{d:[1,2,3,4,5],i:"07:30",f:"10:30"}], oftalmo:[{d:[1,2,3,4,5],i:"07:30",f:"12:00"}], complementar:[{d:[1,2,3,4,5],i:"07:30",f:"12:00"}] },
   resende:     { consulta:[{d:[1,3,5],i:"09:00",f:"10:30"}], exames:[{d:[1,2,3,4,5],i:"07:00",f:"10:30"}], oftalmo:[{d:[1,2,3,4,5],i:"07:00",f:"10:30"}] },
   miguelpereira:{ consulta:[{d:[2],i:"15:00",f:"16:00"},{d:[5],i:"08:00",f:"08:30"}], exames:[{d:[2],i:"15:00",f:"16:00"},{d:[5],i:"08:00",f:"08:30"}], oftalmo:[{d:[2],i:"15:00",f:"16:00"},{d:[5],i:"08:00",f:"08:30"}], complementar:[{d:[2],i:"15:00",f:"16:00"},{d:[5],i:"08:00",f:"08:30"}] },
   mangaratiba: { consulta:[], exames:[{d:[2,4],i:"07:30",f:"09:00"}], oftalmo:[{d:[2,4],i:"07:30",f:"09:00"}] },
@@ -979,7 +987,7 @@ function emRecesso(id,dt){
   if(RECESSO_PARCIAL_UNIDADES.indexOf(id)>-1) return RECESSO_PARCIAL_DATAS.indexOf(k)>-1;
   return k>=RECESSO_GERAL_INICIO && k<=RECESSO_GERAL_FIM;
 }
-var AGENDA_ORDEM = { campos: true, duque: true, centro: true, copa: true, tijuca: true, barra: true, niaso: true, maricaaso: true, ebemmed: true, campogrande: true, niteroi: true, marica: true, petropolis: true, teresopolis: true, saquarema: true, saopedro: true, cabofrio: true, macae: true, resende: true, miguelpereira: true, mangaratiba: true, itaguai: true, angra: true, paracambi: true }; // ordem de chegada (todas menos Volta Redonda e Nova Friburgo, que são hora marcada)
+var AGENDA_ORDEM = { campos: true, duque: true, centro: true, copa: true, tijuca: true, barra: true, niaso: true, maricaaso: true, ebemmed: true, campogrande: true, niteroi: true, marica: true, petropolis: true, teresopolis: true, saquarema: true, saopedro: true, cabofrio: true, macae: true, resende: true, valenca: true, miguelpereira: true, mangaratiba: true, itaguai: true, angra: true, paracambi: true }; // ordem de chegada (todas menos Volta Redonda e Nova Friburgo, que são hora marcada)
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var DIAS_SEM=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 var agViewY, agViewM, agDataSel=null, agHoraSel='', agKey=null;
